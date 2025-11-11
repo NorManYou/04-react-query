@@ -1,35 +1,22 @@
 import toast from 'react-hot-toast';
 import styles from './SearchBar.module.css';
-import { useEffect, useState } from 'react';
+import { useLocalStorage } from 'usehooks-ts'
 
 interface SearchBarProps {
     onSubmit: (query: string) => void;
 }
 
 const SearchBar = ({ onSubmit }: SearchBarProps) => {
-    const [query, setQuery] = useState(loadFromStorage);
-
-    function loadFromStorage(): string {
-        const savedQuery = localStorage.getItem('saved-query');
-        if (savedQuery !== null) {
-            return JSON.parse(savedQuery);
-        }
-        return '';
-    }
-
-    useEffect(() => {
-        localStorage.setItem("saved-query", JSON.stringify(query));
-    }, [query]);
+    const [query, setQuery] = useLocalStorage('saved-query', '');
 
     const handleSubmit = (formData: FormData) => {
-        const query = formData.get('query') as string;
-        const isEmptyQuery = query.trim().length === 0;
+        const value = (formData.get('query') as string | null)?.trim() ?? ''
 
-        if (isEmptyQuery) {
+        if (!value) {
             toast.error('Please enter your search query.');
             return;
         }
-        onSubmit(query);
+        onSubmit(value);
         setQuery('');
     }
 

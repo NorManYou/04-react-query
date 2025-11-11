@@ -1,22 +1,37 @@
 import axios from 'axios';
 import type { Movie } from '../types/movie';
 import { API_BASE_URL, API_TOKEN } from '../constants';
-
 interface FetchMoviesResponse {
   results: Movie[];
+  total_pages: number;
 }
 
-export const fetchMovies = async (query: string): Promise<Movie[]> => {
-  const {
-    data: { results },
-  } = await axios.get<FetchMoviesResponse>(API_BASE_URL, {
-    params: {
-      query,
-    },
-    headers: {
-      Authorization: `Bearer ${API_TOKEN}`,
-    },
-  });
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    Authorization: `Bearer ${API_TOKEN}`,
+  },
+});
 
-  return results;
+export const fetchMovies = async (
+  query: string,
+  page: number
+): Promise<FetchMoviesResponse> => {
+  try {
+    const { data } = await api.get<FetchMoviesResponse>('search/movie', {
+      params: {
+        query,
+        page,
+      },
+    });
+
+    return data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      throw new Error(
+        error.response?.data?.status_message || 'Failed to fetch movies'
+      );
+    }
+    throw new Error('Unexpected error while fetching movies');
+  }
 };
